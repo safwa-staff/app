@@ -35,8 +35,56 @@ if (!window._flutter) {
 }
 _flutter.buildConfig = {"engineRevision":"4c525dac5ebe5971c5708ef73558ed8edcf4a362","builds":[{"compileTarget":"dart2js","renderer":"canvaskit","mainJsPath":"main.dart.js"},{}]};
 
-_flutter.loader.load({
-  serviceWorkerSettings: {
-    serviceWorkerVersion: "3966534209" /* Flutter's service worker is deprecated and will be removed in a future Flutter release. */
+
+// 2026-12-19: GitHub Pages بطيءٌ جدًّا من غزّة (30-50 ك.ب/ث)، وjsDelivr (يقدّم المستودع نفسه) أسرع منه نحو 13 مرّة، مع ضغط br.
+// ⇒ main.dart.js وأجزاؤه المؤجّلة والأصول (الخطوط والصور) تُجلب من jsDelivr مثبّتةً على commit بعينه، فلا تختلط نسختان.
+// الرابط يكتبه release.ps1 (tools/web_cdn_switch.ps1) بعد الدفع والتحقّق من أن jsDelivr يقدّم الملفّ نفسه.
+// ما دام العلَم أدناه لم يُستبدل (بناءٌ محلّيّ، أو فشل التحقّق) ⇒ كل شيءٍ من الموقع نفسه كما كان.
+// وأيّ تعثّرٍ في jsDelivr (لا ردّ خلال 6 ث، أو فشل سكربتٍ منه قبل أوّل إطار) ⇒ إعادة التحميل من الموقع نفسه.
+(function () {
+  var CDN = '__QMC_CDN_BASE__';
+  var KEY = 'qmc_nocdn';
+  var useCdn = CDN.indexOf('https://') === 0;
+  try { if (sessionStorage.getItem(KEY)) useCdn = false; } catch (e) {}
+  if (/[?&]nocdn\b/.test(location.search)) useCdn = false;
+
+  var started = false;
+  function start(base) {
+    if (started) return;
+    started = true;
+    var config = {};
+    if (base) { config.entrypointBaseUrl = base; config.assetBase = base; }
+    _flutter.loader.load({
+      serviceWorkerSettings: {
+        serviceWorkerVersion: "317567885" /* Flutter's service worker is deprecated and will be removed in a future Flutter release. */
+      },
+      config: config
+    });
   }
-});
+
+  if (!useCdn) { start(null); return; }
+
+  var framed = false;
+  window.addEventListener('flutter-first-frame', function () { framed = true; }, { once: true });
+  window.addEventListener('error', function (ev) {
+    var t = ev.target;
+    if (framed || !t || t.tagName !== 'SCRIPT' || String(t.src || '').indexOf(CDN) !== 0) return;
+    try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+    location.reload();
+  }, true);
+
+  var ctl = window.AbortController ? new AbortController() : null;
+  var timer = setTimeout(function () {
+    if (ctl) ctl.abort();
+    start(null);
+  }, 6000);
+  fetch(CDN + 'version.json', { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+    .then(function (r) {
+      clearTimeout(timer);
+      start(r.ok ? CDN : null);
+    })
+    .catch(function () {
+      clearTimeout(timer);
+      start(null);
+    });
+})();
