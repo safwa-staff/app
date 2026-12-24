@@ -42,7 +42,7 @@ _flutter.buildConfig = {"engineRevision":"4c525dac5ebe5971c5708ef73558ed8edcf4a3
 // ما دام العلَم أدناه لم يُستبدل (بناءٌ محلّيّ، أو فشل التحقّق) ⇒ كل شيءٍ من الموقع نفسه كما كان.
 // وأيّ تعثّرٍ في jsDelivr (لا ردّ خلال 6 ث، أو فشل سكربتٍ منه قبل أوّل إطار) ⇒ إعادة التحميل من الموقع نفسه.
 (function () {
-  var CDN = 'https://cdn.jsdelivr.net/gh/safwa-staff/app@ab5c04960d0fbb7692eccf8f9248cf9c802554ca/';
+  var CDN = '__QMC_CDN_BASE__';
   var KEY = 'qmc_nocdn';
   var useCdn = CDN.indexOf('https://') === 0;
   try { if (sessionStorage.getItem(KEY)) useCdn = false; } catch (e) {}
@@ -56,7 +56,7 @@ _flutter.buildConfig = {"engineRevision":"4c525dac5ebe5971c5708ef73558ed8edcf4a3
     if (base) { config.entrypointBaseUrl = base; config.assetBase = base; }
     _flutter.loader.load({
       serviceWorkerSettings: {
-        serviceWorkerVersion: "2651359956" /* Flutter's service worker is deprecated and will be removed in a future Flutter release. */
+        serviceWorkerVersion: "865245169" /* Flutter's service worker is deprecated and will be removed in a future Flutter release. */
       },
       config: config
     });
