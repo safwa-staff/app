@@ -42,7 +42,7 @@ _flutter.buildConfig = {"engineRevision":"4c525dac5ebe5971c5708ef73558ed8edcf4a3
 // ما دام العلَم أدناه لم يُستبدل (بناءٌ محلّيّ، أو فشل التحقّق) ⇒ كل شيءٍ من الموقع نفسه كما كان.
 // وأيّ تعثّرٍ في jsDelivr (لا ردّ خلال 6 ث، أو فشل سكربتٍ منه قبل أوّل إطار) ⇒ إعادة التحميل من الموقع نفسه.
 (function () {
-  var CDN = '__QMC_CDN_BASE__';
+  var CDN = 'https://cdn.jsdelivr.net/gh/safwa-staff/app@8c76b24b1a3d8dc677f26995f5617cdb4afc7617/';
   var KEY = 'qmc_nocdn';
   var useCdn = CDN.indexOf('https://') === 0;
   try { if (sessionStorage.getItem(KEY)) useCdn = false; } catch (e) {}
